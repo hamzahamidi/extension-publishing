@@ -20,15 +20,17 @@ The guides are not in this repository. Edit them in the `docs/` folder of the ac
 
 A page starts with a `# Title` and a one-line summary, which becomes its description. The build stops on a broken link or a page missing from `docs/README.md`.
 
-## Publish a docs change
+## How the site updates
 
-After the change is on `main` of an action repository:
+[The workflow](.github/workflows/site.yml) checks the four action repositories every three hours. It builds and publishes the site when `main` or the newest release of one of them has changed, and stops after a few seconds otherwise. The published [`sources.json`](https://hamidihamza.com/extension-publishing/sources.json) records what the site was built from, so no token or state is stored.
+
+A push to `main` of this repository publishes at once. To publish an action's change without waiting:
 
 ```bash
 gh workflow run site.yml --repo hamzahamidi/extension-publishing
 ```
 
-A push to `main` of this repository also publishes the site.
+A failed build leaves the published site as it is, and the next check tries again. GitHub turns the schedule off after 60 days without activity in this repository, and the Actions tab turns it back on.
 
 ## Development
 
