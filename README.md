@@ -22,15 +22,28 @@ A page starts with a `# Title` and a one-line summary, which becomes its descrip
 
 ## How the site updates
 
-[The workflow](.github/workflows/site.yml) checks the four action repositories every three hours. It builds and publishes the site when `main` or the newest release of one of them has changed, and stops after a few seconds otherwise. The published [`sources.json`](https://hamidihamza.com/extension-publishing/sources.json) records what the site was built from, so no token or state is stored.
+Each action repository runs `publish-docs.yml` when a change to `docs/` lands on `main` or a release is published. That workflow starts [the site workflow](.github/workflows/site.yml) here, which builds and publishes the site. A push to `main` of this repository publishes it too.
 
-A push to `main` of this repository publishes at once. To publish an action's change without waiting:
+To publish by hand:
 
 ```bash
 gh workflow run site.yml --repo hamzahamidi/extension-publishing
 ```
 
-A failed build leaves the published site as it is, and the next check tries again. GitHub turns the schedule off after 60 days without activity in this repository, and the Actions tab turns it back on.
+A failed build leaves the published site as it is.
+
+### Trigger token
+
+The four action repositories hold the same fine-grained token in a secret named `DOCS_SITE_TOKEN`. It reaches this repository only, with the "Actions: read and write" permission, so it can start workflows but cannot change code.
+
+When it expires, `publish-docs.yml` fails in the action repository. [Create a new token](https://github.com/settings/personal-access-tokens/new?name=extension-publishing-trigger&description=Starts+the+docs+site+build&expires_in=365&actions=write) with access to this repository only, then save it in each action repository. The command asks for the value:
+
+```bash
+gh secret set DOCS_SITE_TOKEN --repo hamzahamidi/publish-to-chrome-web-store
+gh secret set DOCS_SITE_TOKEN --repo hamzahamidi/publish-to-firefox-add-ons
+gh secret set DOCS_SITE_TOKEN --repo hamzahamidi/publish-to-edge-add-ons
+gh secret set DOCS_SITE_TOKEN --repo hamzahamidi/publish-to-extension-stores
+```
 
 ## Development
 
