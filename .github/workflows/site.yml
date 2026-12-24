@@ -4,11 +4,17 @@ on:
   pull_request:
   push:
     branches: [main]
+  schedule:
+    - cron: '23 */3 * * *'
   workflow_dispatch:
     inputs:
       ref:
         description: Branch of the four action repositories to read docs/ from
         default: main
+      only-if-changed:
+        description: Build only when an action repository changed, as the schedule does
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -18,7 +24,25 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
+  check:
+    if: github.event_name == 'schedule' || inputs.only-if-changed
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      changed: ${{ steps.sources.outputs.changed }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+      - id: sources
+        run: node scripts/sources.mjs
+
   build:
+    needs: check
+    if: ${{ !cancelled() && (needs.check.result == 'skipped' || needs.check.outputs.changed == 'true') }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -41,7 +65,7 @@ jobs:
           path: dist
 
   deploy:
-    if: github.event_name != 'pull_request'
+    if: ${{ !cancelled() && needs.build.result == 'success' && github.event_name != 'pull_request' }}
     needs: build
     runs-on: ubuntu-latest
     timeout-minutes: 10

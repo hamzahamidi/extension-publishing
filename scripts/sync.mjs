@@ -24,6 +24,8 @@ async function sync(action) {
   await git('-C', checkout, 'fetch', '--quiet', '--depth', '1', url, `refs/tags/${release}`);
   const released = async (path) => parse(await git('-C', checkout, 'show', `FETCH_HEAD:${path}`));
 
+  const commit = (await git('-C', checkout, 'rev-parse', 'HEAD')).trim();
+
   const files = (await readdir(join(checkout, 'docs'))).filter((file) => file.endsWith('.md'));
   const read = (file) => readFile(join(checkout, 'docs', file), 'utf8');
   const order = pageOrder(await read('README.md'), files);
@@ -50,7 +52,7 @@ async function sync(action) {
   const reference = `${frontmatter({ title, description, editUrl: false, tableOfContents: { maxHeadingLevel: 2 } })}\n${markdown}`;
   await writeFile(join(out, 'reference.md'), reference);
   pages.push({ slug: `${action.dir}/reference`, title, description, markdown: reference });
-  return { action, release, pages };
+  return { action, commit, release, pages };
 }
 
 const results = await Promise.all(ACTIONS.map(sync));
@@ -59,6 +61,8 @@ await writeFile(
   join(root, 'src/generated/sidebar.json'),
   JSON.stringify(results.map(({ action, pages }) => ({ label: action.label, collapsed: true, items: pages.map((page, index) => ({ slug: page.slug, label: index === 0 ? 'Overview' : page.slug.endsWith('/reference') ? 'Inputs and outputs' : page.title })) })), null, 2),
 );
+
+await writeFile(join(root, 'public/sources.json'), `${JSON.stringify(Object.fromEntries(results.map(({ action, commit, release }) => [action.repo, { commit, release }])), null, 2)}\n`);
 
 const intro = '# Browser extension publishing with GitHub Actions\n\n> Documentation for four GitHub Actions that publish extension updates to the Chrome Web Store, Firefox Add-ons and Microsoft Edge Add-ons.\n\nChrome accepts a short-lived token through GitHub OIDC. Firefox and Edge accept only stored API credentials.\n';
 const link = (page) => `${ORIGIN}${BASE}/${page.slug}/`;
