@@ -1,0 +1,26 @@
+{
+  "name": "extension-publishing-docs",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Documentation site for four GitHub Actions that publish browser extensions",
+  "license": "MIT",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "sync": "node scripts/sync.mjs",
+    "test": "node --test",
+    "dev": "npm run sync && astro dev",
+    "build": "npm run sync && astro build",
+    "preview": "astro preview"
+  },
+  "dependencies": {
+    "@astrojs/starlight": "^0.43.4",
+    "astro": "^7.5.3",
+    "yaml": "^2.9.1"
+  },
+  "devDependencies": {
+    "starlight-links-validator": "^0.27.2"
+  }
+}

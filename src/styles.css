@@ -1,0 +1,25 @@
+:root {
+  --sl-content-width: 52rem;
+  --sl-color-accent-low: #123524;
+  --sl-color-accent: #1f8a4c;
+  --sl-color-accent-high: #a9e5c1;
+}
+
+:root[data-theme='light'] {
+  --sl-color-accent-low: #d3f1df;
+  --sl-color-accent: #17713d;
+  --sl-color-accent-high: #0d3f22;
+}
+
+.sl-markdown-content table {
+  font-size: var(--sl-text-sm);
+}
+
+.sl-markdown-content td {
+  overflow-wrap: anywhere;
+  min-width: 5rem;
+}
+
+.sl-markdown-content td:first-child code {
+  white-space: nowrap;
+}
